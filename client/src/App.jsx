@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { initializeAllPixels, trackUserActions } from './config/tracking';
@@ -7,123 +7,93 @@ import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
+import ChangePassword from './pages/ChangePassword';
+import VerifyEmail from './pages/VerifyEmail';
 import Writers from './pages/Writers';
 import Scribes from './pages/Scribes';
 import About from './pages/About';
 import Profile from './pages/Profile';
 
-// Protected Route Component
-const ProtectedRoute = ({ children }) => {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
-  return user ? children : <Navigate to="/login" />;
+const pageTitles = {
+  '/': 'The Scribe Research — Research with clarity',
+  '/about': 'About',
+  '/writers': 'Academic Writers',
+  '/scribes': 'Academic Writers',
+  '/login': 'Sign in',
+  '/signup': 'Create an account',
+  '/forgot-password': 'Recover your account',
+  '/reset-password': 'Reset password',
+  '/verify-email': 'Confirm email',
+  '/profile/password': 'Change password',
+  '/profile': 'My account',
 };
 
-// Public Route Component (redirect if logged in)
-const PublicRoute = ({ children }) => {
+function RouteLoading() {
+  return <div className="route-loading" role="status">Loading your account…</div>;
+}
+
+function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
+  if (loading) return <RouteLoading />;
+  return user ? children : <Navigate to="/login" replace />;
+}
 
-  return !user ? children : <Navigate to="/writers" />;
-};
+function PublicRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) return <RouteLoading />;
+  return !user ? children : <Navigate to="/writers" replace />;
+}
 
 function AppRoutes() {
+  const { pathname, hash, key } = useLocation();
+
+  useLayoutEffect(() => {
+    if (hash) {
+      const destination = document.getElementById(hash.slice(1));
+      destination?.focus({ preventScroll: true });
+      destination?.scrollIntoView({ behavior: 'instant' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [pathname, hash, key]);
+
+  useEffect(() => {
+    document.title = pathname === '/' ? pageTitles['/'] : `${pageTitles[pathname] || 'Research with clarity'} | The Scribe Research`;
+  }, [pathname]);
+
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/about" element={<About />} />
-      
-      <Route 
-        path="/login" 
-        element={
-          <PublicRoute>
-            <Login />
-          </PublicRoute>
-        } 
-      />
-      
-      <Route 
-        path="/signup" 
-        element={
-          <PublicRoute>
-            <Signup />
-          </PublicRoute>
-        } 
-      />
-      
+      <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+      <Route path="/signup" element={<PublicRoute><Signup /></PublicRoute>} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
-      
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/writers" element={<Writers />} />
       <Route path="/scribes" element={<Scribes />} />
-      
-      <Route 
-        path="/profile" 
-        element={
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        } 
-      />
+      <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+      <Route path="/profile/password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
     </Routes>
   );
 }
 
-function App() {
+export default function App() {
   useEffect(() => {
-    // Initialize all tracking pixels on app load
+    if (/^\/(?:reset-password|verify-email)\/?$/.test(window.location.pathname)) return;
     initializeAllPixels();
-
-    // Track page view for landing page
     trackUserActions.landingPageView();
   }, []);
 
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            duration: 3000,
-            style: {
-              background: '#fff',
-              color: '#333',
-              padding: '16px',
-              borderRadius: '8px',
-              boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-            },
-            success: {
-              iconTheme: {
-                primary: '#00BFA5',
-                secondary: '#fff',
-              },
-            },
-            error: {
-              iconTheme: {
-                primary: '#FF6B35',
-                secondary: '#fff',
-              },
-            },
-          }}
-        />
+        <Toaster position="top-right" toastOptions={{ success: { iconTheme: { primary: '#244bff', secondary: '#fff' } } }} />
         <AppRoutes />
       </AuthProvider>
     </BrowserRouter>
   );
 }
-
-export default App;

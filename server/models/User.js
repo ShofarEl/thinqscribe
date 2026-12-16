@@ -1,6 +1,10 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
+export function hashPassword(password) {
+  return bcrypt.hash(password, 12);
+}
+
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -19,6 +23,21 @@ const userSchema = new mongoose.Schema({
     required: true,
     minlength: 6
   },
+  sessionVersion: {
+    type: Number,
+    default: 0
+  },
+  passwordReset: {
+    digest: { type: String, select: false },
+    expiresAt: { type: Date, select: false },
+    requestedAt: { type: Date, select: false }
+  },
+  emailVerifiedAt: Date,
+  emailVerification: {
+    digest: { type: String, select: false },
+    expiresAt: { type: Date, select: false },
+    requestedAt: { type: Date, select: false }
+  },
   avatar: {
     type: String,
     default: ''
@@ -32,6 +51,9 @@ const userSchema = new mongoose.Schema({
   timestamps: true
 });
 
+userSchema.index({ 'passwordReset.digest': 1 }, { sparse: true });
+userSchema.index({ 'emailVerification.digest': 1 }, { sparse: true });
+
 // Hash password before saving
 userSchema.pre('save', async function(next) {
   if (!this.isModified('password')) {
@@ -39,8 +61,7 @@ userSchema.pre('save', async function(next) {
   }
   
   try {
-    const salt = await bcrypt.genSalt(12);
-    this.password = await bcrypt.hash(this.password, salt);
+    this.password = await hashPassword(this.password);
     next();
   } catch (error) {
     next(error);

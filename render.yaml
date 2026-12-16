@@ -17,9 +17,15 @@ services:
       
       - key: JWT_SECRET
         sync: false  # Must be set in Render dashboard
+      - key: RESEND_API_KEY
+        sync: false
+      - key: APP_URL
+        value: https://www.thescriberesearch.com
+      - key: TRUST_PROXY_HOPS
+        value: 1
       
       - key: ALLOWED_ORIGINS
-        value: https://theskribe.com,https://www.theskribe.com,https://api.theskribe.com,https://thinqscribe.com,https://www.thinqscribe.com,https://thinqscribe-4mly.vercel.app
+        value: https://thescriberesearch.com,https://www.thescriberesearch.com,https://theskribe.com,https://www.theskribe.com,https://api.theskribe.com,https://thinqscribe.com,https://www.thinqscribe.com,https://thinqscribe-4mly.vercel.app
       
       - key: PORT
         value: 5000

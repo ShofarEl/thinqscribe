@@ -1,353 +1,473 @@
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight, ArrowUpRight, BarChart3, Compass, FileText, GraduationCap,
+  Users, FlaskConical, MessageCircle, Plus, Quote,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, FileText, GraduationCap, Search, CheckCircle, Edit, Quote, Lightbulb, Star, Play } from 'lucide-react';
 import Navigation from '../components/Navigation';
+import ResearchMotion from '../components/ResearchMotion';
+import ServicePicker from '../components/ServicePicker';
+import SiteFooter from '../components/SiteFooter';
+import { whatsappLink } from '../config/contact';
+import useTypewriter from '../hooks/useTypewriter';
 
-const LandingPage = () => {
-  const services = [
-    { icon: <Edit className="w-10 h-10" />, name: 'Essay Writing', count: '850+ Services', color: 'text-pink-500' },
-    { icon: <GraduationCap className="w-10 h-10" />, name: 'Thesis Support', count: '470+ Services', color: 'text-purple-500' },
-    { icon: <FileText className="w-10 h-10" />, name: 'Research Papers', count: '620+ Services', color: 'text-red-500' },
-    { icon: <BookOpen className="w-10 h-10" />, name: 'Dissertation Help', count: '580+ Services', color: 'text-teal-500' },
-    { icon: <Search className="w-10 h-10" />, name: 'Literature Review', count: '380+ Services', color: 'text-green-500' },
-    { icon: <CheckCircle className="w-10 h-10" />, name: 'Editing & Proofreading', count: '720+ Services', color: 'text-purple-500' },
-    { icon: <Quote className="w-10 h-10" />, name: 'Citation & Formatting', count: '450+ Services', color: 'text-blue-500' },
-    { icon: <Lightbulb className="w-10 h-10" />, name: 'Proposal Writing', count: '390+ Services', color: 'text-orange-500' },
-  ];
+const services = [
+  {
+    name: 'Research design',
+    theme: 'design',
+    icon: Compass,
+    description: 'Turn a broad idea into a focused question and a study you can realistically carry out.',
+    topics: ['Research questions', 'Methodology', 'Study planning'],
+  },
+  {
+    name: 'Data analysis',
+    theme: 'analysis',
+    icon: BarChart3,
+    description: 'Choose an analysis that fits your question, make sense of the results and communicate what the evidence shows.',
+    topics: ['Statistical analysis', 'Interpretation', 'Visualisation'],
+  },
+  {
+    name: 'Academic editing',
+    theme: 'editing',
+    icon: FileText,
+    description: 'Strengthen your argument, tighten your prose and prepare your own draft for review or submission.',
+    topics: ['Structure and flow', 'Language editing', 'Submission review'],
+  },
+];
+
+const inquiryOptions = [
+  { value: '', title: 'I’m still figuring it out', summary: 'Tell us where you are in your project.', icon: MessageCircle },
+  ...services.map(({ name, icon, topics }) => ({ value: name, title: name, summary: topics.join(' · '), icon })),
+];
+
+const audiences = [
+  { label: 'Postgraduate students', icon: GraduationCap },
+  { label: 'Independent researchers', icon: FlaskConical },
+  { label: 'Research teams', icon: Users },
+];
+
+const steps = [
+  {
+    label: 'Discover',
+    title: 'Tell us where you are',
+    description: 'Share your question, your current stage and any deadlines or requirements you’re working with.',
+  },
+  {
+    label: 'Plan',
+    title: 'Agree on the scope',
+    description: 'We discuss where support would help most and agree on what you’ll receive before work begins.',
+  },
+  {
+    label: 'Collaborate',
+    title: 'Work through it together',
+    description: 'We explain our feedback and analytical choices so you can use them in the rest of your project.',
+  },
+];
+
+const feedback = [
+  {
+    quote: 'I also think your thesis could be a good basis for one or more conference papers.',
+    source: 'Supervisor feedback',
+    context: 'Thesis and conference paper opportunity',
+  },
+  {
+    quote: 'The theoretical framework was clearly explained, and the methodology was well designed, with appropriate consideration of the limitations of the available data.',
+    source: 'Assessor feedback',
+    context: 'Research presentation',
+  },
+];
+
+const guides = [
+  {
+    subject: 'Research design',
+    title: 'How to frame a research question',
+    summary: 'Give your study a focus you can investigate with the evidence available.',
+    advice: 'Start with a problem, then specify the population, setting and outcome you want to understand. Check whether the data and time you have can answer that question. If the scope is too broad, narrow one element and test the wording again.',
+  },
+  {
+    subject: 'Computer science',
+    title: 'Will it work on unseen data?',
+    summary: 'Use a held-out test set to evaluate how well your model generalises.',
+    advice: 'Decide on your evaluation metric and reserve a test set before training. Use training and validation data to compare models and tune settings. Once you’ve chosen a final model, report its performance on the held-out set.',
+  },
+  {
+    subject: 'Academic editing',
+    title: 'From draft to submission',
+    summary: 'Review the argument, the evidence and the submission requirements in that order.',
+    advice: 'Read each section for the point it makes and check that the evidence supports it. Then revise paragraph transitions and sentence clarity. Finish by checking citations, figures, word limits and formatting against your submission guidelines.',
+  },
+];
+
+const headlineLines = ['Research', 'with clarity.'];
+const firstLineLength = headlineLines[0].length;
+const headlineLength = firstLineLength + headlineLines[1].length;
+
+function HeadlineLine({ text, cursor = false }) {
+  const hasPeriod = text.endsWith('.');
+  return (
+    <span className="hero-type-line">
+      {hasPeriod ? <>{text.slice(0, -1)}<span className="hero-type-period">.</span></> : text}
+      {cursor && <span aria-hidden="true" className="hero-type-cursor" />}
+    </span>
+  );
+}
+
+function HeroHeading() {
+  const typed = useTypewriter(headlineLength);
 
   return (
-    <div className="min-h-screen bg-white">
-      <Navigation />
+    <h1 id="home-title" aria-label={headlineLines.join(' ')}>
+      <span className="hero-title-sizer" aria-hidden="true">
+        {headlineLines.map((text) => <HeadlineLine text={text} key={text} />)}
+      </span>
+      <span className="hero-title-typing" aria-hidden="true">
+        <HeadlineLine text={headlineLines[0].slice(0, typed)} cursor={typed <= firstLineLength} />
+        <HeadlineLine text={headlineLines[1].slice(0, Math.max(0, typed - firstLineLength))} cursor={typed > firstLineLength && typed < headlineLength} />
+      </span>
+    </h1>
+  );
+}
 
-      {/* Hero Section */}
-      <section className="relative min-h-screen bg-[#1e3a8a] overflow-hidden">
-        {/* Curved Grid Pattern Background */}
-        <div className="absolute inset-0" style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px'
-        }}></div>
-        
-        {/* Decorative Shapes */}
-        <div className="absolute top-20 right-32 w-12 h-12 bg-orange-400 rounded-lg opacity-80 animate-float" style={{ transform: 'rotate(45deg)' }}></div>
-        <div className="absolute top-32 left-20 w-8 h-8 bg-yellow-400 rounded-full opacity-70" style={{ animation: 'float 4s ease-in-out infinite' }}></div>
-        <div className="absolute bottom-40 right-20 w-16 h-16 bg-teal-400 rounded-full opacity-60 animate-bounce-gentle"></div>
-        <div className="absolute top-1/2 left-10 w-6 h-6 bg-pink-400 rounded-full opacity-70"></div>
-        <div className="absolute bottom-32 left-32 w-10 h-10 border-4 border-purple-400 rounded-full opacity-60"></div>
+function AudienceStrip() {
+  const railRef = useRef(null);
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-16 pb-20 md:pb-32">
-          <div className="grid lg:grid-cols-2 gap-8 md:gap-16 items-center min-h-[calc(100vh-200px)]">
-            {/* Left Content */}
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-              className="text-white text-center lg:text-left"
-            >
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="inline-block bg-coral px-3 md:px-4 py-2 rounded-md text-xs md:text-sm font-medium mb-4 md:mb-6"
-              >
-                Academic Excellence
-              </motion.div>
+  useEffect(() => {
+    const motion = window.matchMedia('(max-width: 740px) and (prefers-reduced-motion: no-preference)');
+    if (!motion.matches || !window.IntersectionObserver) return;
 
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display font-bold mb-4 md:mb-6 leading-tight px-2 lg:px-0"
-              >
-                Connect with Expert Academic Writers
-              </motion.h1>
+    const rail = railRef.current;
+    let frame = 0;
+    let start;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (rail.scrollWidth <= rail.clientWidth) return;
+      rail.dataset.panning = '';
+      frame = window.requestAnimationFrame(pan);
+    }, { threshold: .65 });
 
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="text-base md:text-lg lg:text-xl text-blue-100 mb-8 md:mb-10 leading-relaxed px-2 lg:px-0"
-              >
-                Professional writing support for undergraduate, graduate, and postgraduate students.
-              </motion.p>
+    function stop() {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      delete rail.dataset.panning;
+    }
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="flex flex-col sm:flex-row gap-3 md:gap-4 items-center justify-center lg:justify-start px-4 lg:px-0"
-              >
-                <Link to="/signup" className="w-full sm:w-auto bg-accent hover:bg-[#3a7bc8] text-white font-semibold py-3 md:py-4 px-6 md:px-8 rounded-lg transition-all duration-200 shadow-lg inline-flex items-center justify-center text-sm md:text-base">
-                  Explore Services
-                </Link>
-                <button className="w-full sm:w-auto bg-transparent border-2 border-white/30 hover:border-white text-white font-semibold py-3 md:py-4 px-4 md:px-6 rounded-lg transition-all duration-200 inline-flex items-center justify-center gap-2 text-sm md:text-base">
-                  <div className="w-8 md:w-10 h-8 md:h-10 bg-white rounded-full flex items-center justify-center">
-                    <Play className="w-3 md:w-4 h-3 md:h-4 text-primary ml-0.5" fill="currentColor" />
-                  </div>
-                  <span className="hidden sm:inline">Watch Video</span>
-                  <span className="sm:hidden">Video</span>
-                </button>
-              </motion.div>
-            </motion.div>
+    function pan(now) {
+      start ??= now;
+      const progress = Math.min((now - start) / 4300, 1);
+      const distance = rail.scrollWidth - rail.clientWidth;
+      rail.scrollLeft = distance * Math.sin(progress * Math.PI) ** 2;
+      if (progress < 1) frame = window.requestAnimationFrame(pan);
+      else stop();
+    }
 
-            {/* Right Image */}
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="relative flex items-center justify-center order-last"
-            >
-              <img
-                src="/image.png"
-                alt="Academic Student with Books"
-                className="w-full md:w-[120%] h-auto max-w-none relative z-10"
-              />
-            </motion.div>
+    observer.observe(rail);
+    rail.addEventListener('pointerdown', stop, { passive: true });
+    rail.addEventListener('wheel', stop, { passive: true });
+    rail.addEventListener('focus', stop);
+    motion.addEventListener('change', stop);
+    return () => {
+      stop();
+      rail.removeEventListener('pointerdown', stop);
+      rail.removeEventListener('wheel', stop);
+      rail.removeEventListener('focus', stop);
+      motion.removeEventListener('change', stop);
+    };
+  }, []);
+
+  return (
+    <section className="site-shell audience" aria-labelledby="audience-label">
+      <h2 className="eyebrow audience-label" id="audience-label">Who we work with</h2>
+      <div className="audience-rail" ref={railRef} tabIndex={0}>
+        <ul>
+          {audiences.map(({ label, icon: Icon }) => (
+            <li key={label}><Icon size={19} strokeWidth={1.75} aria-hidden="true" />{label}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Hero() {
+  function trackPointer(event) {
+    if (event.pointerType !== 'mouse') return;
+    const { currentTarget: frame } = event;
+    const bounds = frame.getBoundingClientRect();
+    frame.style.setProperty('--hero-x', ((event.clientX - bounds.left) / bounds.width - .5).toFixed(3));
+    frame.style.setProperty('--hero-y', ((event.clientY - bounds.top) / bounds.height - .5).toFixed(3));
+  }
+
+  function resetPointer(event) {
+    event.currentTarget.style.removeProperty('--hero-x');
+    event.currentTarget.style.removeProperty('--hero-y');
+  }
+
+  return (
+    <>
+      <section className="site-shell hero" aria-labelledby="home-title">
+        <div className="hero-copy">
+          <span className="eyebrow hero-eyebrow"><span aria-hidden="true" /> Independent research support</span>
+          <HeroHeading />
+          <p>Research design, data analysis and academic editing for students, researchers and teams.</p>
+          <div className="hero-actions">
+            <Link className="button button--primary" to="/writers">Browse our writers <ArrowUpRight size={19} /></Link>
+            <a className="button button--outline" href="#contact">Discuss your project <ArrowRight size={17} /></a>
           </div>
         </div>
-
-        {/* Social Proof Card - Hidden on mobile to prevent cutoff */}
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.6 }}
-          className="hidden md:block absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 w-full max-w-6xl px-4 z-20"
-        >
-          <div className="bg-white rounded-2xl shadow-2xl p-6 md:p-8 lg:p-10">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center">
-              <div className="text-center md:text-left">
-                <h3 className="text-xl md:text-2xl font-display text-gray-900 mb-2">The Scribe</h3>
-                <p className="text-gray-500 text-sm">Join over 5,000+ students around the world</p>
-              </div>
-              <div className="flex items-center justify-center md:justify-end">
-                <div className="text-center">
-                  <div className="flex items-center justify-center gap-1 mb-1">
-                    {[...Array(4)].map((_, i) => (
-                      <Star key={i} className="w-4 md:w-5 h-4 md:h-5 fill-yellow-400 text-yellow-400" />
-                    ))}
-                    <Star className="w-4 md:w-5 h-4 md:h-5 fill-yellow-400 text-yellow-400 opacity-50" />
-                  </div>
-                  <p className="text-sm font-semibold text-gray-900">4.5 Star Rating</p>
-                  <p className="text-xs text-gray-500">(2k+ Reviews)</p>
-                </div>
-              </div>
-            </div>
-            
-            {/* Partner Logos */}
-            <div className="mt-6 md:mt-8 pt-4 md:pt-6 border-t border-gray-100">
-              <div className="flex items-center justify-center md:justify-between opacity-40 grayscale flex-wrap gap-4 md:gap-0">
-                <div className="text-gray-400 font-bold text-xs md:text-sm">HARVARD</div>
-                <div className="text-gray-400 font-bold text-xs md:text-sm">STANFORD</div>
-                <div className="text-gray-400 font-bold text-xs md:text-sm">MIT</div>
-                <div className="text-gray-400 font-bold text-xs md:text-sm">OXFORD</div>
-                <div className="text-gray-400 font-bold text-xs md:text-sm">CAMBRIDGE</div>
-              </div>
-            </div>
+        <div className="hero-visual" onPointerMove={trackPointer} onPointerLeave={resetPointer}>
+          <div className="hero-photo">
+            <img
+              src="/research/researcher-portrait.webp"
+              alt="Researcher at a laptop against a cobalt backdrop"
+              width="1280"
+              height="960"
+              fetchPriority="high"
+            />
+            <div className="hero-scan" aria-hidden="true" />
           </div>
-        </motion.div>
+          <div className="hero-orbits" aria-hidden="true">
+            <span className="hero-orbit" />
+            <span className="hero-orbit" />
+            <span className="hero-orbit" />
+          </div>
+          <div className="hero-signal" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div className="hero-chart" aria-hidden="true">
+            <span /><span /><span /><span /><span /><span />
+          </div>
+        </div>
       </section>
+      <AudienceStrip />
+    </>
+  );
+}
 
-      {/* Services Section */}
-      <section className="py-20 md:py-40 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Mobile Social Proof - Only visible on mobile */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="md:hidden bg-gray-50 rounded-2xl p-6 mb-12 text-center"
-          >
-            <h3 className="text-lg font-display text-gray-900 mb-2">The Scribe</h3>
-            <p className="text-gray-500 text-sm mb-4">Join over 5,000+ students around the world</p>
-            <div className="flex items-center justify-center gap-1 mb-2">
-              {[...Array(4)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-              ))}
-              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400 opacity-50" />
-            </div>
-            <p className="text-sm font-semibold text-gray-900 mb-1">4.5 Star Rating</p>
-            <p className="text-xs text-gray-500 mb-4">(2k+ Reviews)</p>
-            <div className="flex items-center justify-center opacity-40 grayscale flex-wrap gap-3">
-              <div className="text-gray-400 font-bold text-xs">HARVARD</div>
-              <div className="text-gray-400 font-bold text-xs">STANFORD</div>
-              <div className="text-gray-400 font-bold text-xs">MIT</div>
-              <div className="text-gray-400 font-bold text-xs">OXFORD</div>
-              <div className="text-gray-400 font-bold text-xs">CAMBRIDGE</div>
-            </div>
-          </motion.div>
+function Approach() {
+  const [activeStep, setActiveStep] = useState(0);
+  const step = steps[activeStep];
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12 md:mb-20"
-          >
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-display text-gray-900 mb-4 px-4">
-              Popular Topics, Which are Most Favourite To Students
-            </h2>
-          </motion.div>
+  function moveStep(event) {
+    const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (direction === undefined) return;
 
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 md:gap-12">
-            {services.map((service, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center group cursor-pointer p-4 sm:p-6 rounded-xl hover:bg-gray-50 transition-all duration-300"
+    const buttons = Array.from(event.currentTarget.children);
+    const current = buttons.indexOf(event.target);
+    if (current < 0) return;
+
+    event.preventDefault();
+    const next = (current + direction + buttons.length) % buttons.length;
+    setActiveStep(next);
+    buttons[next].focus();
+  }
+
+  return (
+    <section className="section-space approach-section" id="approach" aria-labelledby="approach-title" tabIndex={-1}>
+      <div className="site-shell approach-layout">
+        <div className="approach-intro" data-reveal>
+          <span className="eyebrow">How we work</span>
+          <h2 id="approach-title">A clear plan.<br />A collaborative process.</h2>
+          <p>You stay in charge of your research. We help you make decisions you can explain and stand behind.</p>
+          <a className="text-link" href="#contact">Start a conversation <ArrowRight size={17} /></a>
+        </div>
+
+        <div className="approach-motion" data-reveal>
+          <div className="approach-steps" role="group" aria-label="Research process steps" onKeyDown={moveStep}>
+            {steps.map(({ label }, index) => (
+              <button
+                type="button"
+                key={label}
+                aria-pressed={activeStep === index}
+                aria-controls="approach-step-panel"
+                onClick={() => setActiveStep(index)}
               >
-                <div className="mb-4 sm:mb-6 md:mb-8 inline-flex items-center justify-center">
-                  <div className={`${service.color} transition-transform group-hover:scale-110 duration-300`}>
-                    {service.icon}
-                  </div>
-                </div>
-                <h3 className="text-sm sm:text-base md:text-lg font-bold text-gray-900 mb-1 sm:mb-2 md:mb-3 leading-tight">{service.name}</h3>
-                <p className="text-gray-500 text-xs sm:text-sm">{service.count}</p>
-              </motion.div>
+                {label}
+              </button>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="py-16 md:py-32 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 md:gap-20 items-center">
-            {/* Left Image */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="relative order-last lg:order-first"
-            >
-              <div className="absolute -top-4 md:-top-6 -left-4 md:-left-6 w-24 md:w-32 h-24 md:h-32 bg-orange-400 rounded-full opacity-20 -z-10"></div>
-              <div className="w-full h-[300px] md:h-[450px] relative">
-                <img
-                  src="/image2.jpg"
-                  alt="Student Success"
-                  className="w-full h-full object-cover rounded-2xl shadow-xl relative z-10"
-                />
-              </div>
-              <div className="absolute -bottom-4 md:-bottom-6 -right-4 md:-right-6 w-32 md:w-40 h-32 md:h-40 bg-teal-400 rounded-full opacity-20 -z-10"></div>
-            </motion.div>
-
-            {/* Right Content */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="text-center lg:text-left"
-            >
-              <h2 className="text-2xl md:text-3xl lg:text-4xl font-display text-gray-900 mb-6 md:mb-8 leading-tight px-2 lg:px-0">
-                Benefit From Our Online Learning Expertise Earn professional
-              </h2>
-              <p className="text-gray-600 mb-8 md:mb-10 leading-relaxed text-base md:text-lg px-2 lg:px-0">
-                At The Scribe, we believe every student deserves access to expert academic writing support. 
-                Our mission is to connect students with verified, qualified writers who can help them achieve their academic goals.
-              </p>
-              
-              <ul className="space-y-4 md:space-y-5 mb-8 md:mb-10 text-left">
-                {[
-                  'Upskill your organization with expert writers',
-                  'Access to 100+ verified academic professionals',
-                  'Personalized support for any academic level',
-                  '24/7 customer support and unlimited revisions'
-                ].map((item, index) => (
-                  <li key={index} className="flex items-start gap-3 md:gap-4 px-2 lg:px-0">
-                    <CheckCircle className="w-5 md:w-6 h-5 md:h-6 text-accent flex-shrink-0 mt-0.5 md:mt-1" />
-                    <span className="text-gray-700 text-sm md:text-base">{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex justify-center lg:justify-start">
-                <Link to="/signup" className="btn-primary inline-flex items-center text-sm md:text-base px-6 md:px-8 py-3 md:py-4">
-                  Get Started Today
-                  <ArrowRight className="ml-2 w-4 md:w-5 h-4 md:h-5" />
-                </Link>
-              </div>
-            </motion.div>
+          <div className="research-motion-stage">
+            <ResearchMotion scene={activeStep} duration={4.5} />
+          </div>
+          <div className="approach-caption" id="approach-step-panel" aria-live="polite">
+            <div key={step.label}>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </div>
           </div>
         </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-16 md:py-24 bg-gradient-to-br from-[#1e3a8a] to-[#1e40af] text-white relative overflow-hidden">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px'
-        }}></div>
-        
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-display font-bold mb-3 md:mb-4 px-2">
-              Ready to Excel in Your Academic Journey?
-            </h2>
-            <p className="text-lg md:text-xl text-blue-100 mb-8 md:mb-10 px-2">
-              Join thousands of students achieving their academic goals with expert support
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center px-4">
-              <Link to="/signup" className="bg-white hover:bg-gray-100 text-primary font-semibold py-3 md:py-4 px-6 md:px-8 rounded-lg transition-all duration-200 shadow-lg text-sm md:text-base">
-                Get Started Free
-              </Link>
-              <Link to="/about" className="bg-transparent border-2 border-white hover:bg-white hover:text-primary text-white font-semibold py-3 md:py-4 px-6 md:px-8 rounded-lg transition-all duration-200 text-sm md:text-base">
-                Learn More
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-gray-900 text-gray-300 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
-            <div>
-              <h3 className="text-white font-display text-lg mb-4">The Scribe</h3>
-              <p className="text-sm">Empowering students worldwide to achieve academic excellence.</p>
-            </div>
-            <div>
-              <h4 className="text-white font-semibold mb-4">Quick Links</h4>
-              <ul className="space-y-2 text-sm">
-                <li><Link to="/" className="hover:text-white transition-colors">Home</Link></li>
-                <li><Link to="/about" className="hover:text-white transition-colors">About</Link></li>
-                <li><Link to="/writers" className="hover:text-white transition-colors">Writers</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-white font-semibold mb-4">Services</h4>
-              <ul className="space-y-2 text-sm">
-                <li><a href="#" className="hover:text-white transition-colors">Essay Writing</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Research Papers</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Thesis Support</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-white font-semibold mb-4">Contact</h4>
-              <ul className="space-y-2 text-sm">
-                <li>officialthinqscribe@gmail.com</li>
-                <li>+2349050035785</li>
-                <li>+2349095368912</li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-gray-800 pt-8 text-center text-sm">
-            <p>&copy; 2026 The Scribe. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
-    </div>
+      </div>
+    </section>
   );
-};
+}
 
-export default LandingPage;
+function ProjectContact({ service, setService }) {
+  const [details, setDetails] = useState('');
+
+  function openConsultation(event) {
+    event.preventDefault();
+    const message = [
+      'Hello, I’d like to discuss a project with The Scribe Research.',
+      service && `I’m looking for support with ${service.toLowerCase()}.`,
+      details.trim(),
+    ].filter(Boolean).join('\n\n');
+
+    window.location.assign(whatsappLink(message));
+  }
+
+  return (
+    <section className="site-shell contact-section" id="contact" aria-labelledby="contact-title" tabIndex={-1}>
+      <div className="contact-panel" data-reveal>
+        <div className="brand-rings" aria-hidden="true" />
+        <div className="contact-copy">
+          <span className="eyebrow">Get in touch</span>
+          <h2 id="contact-title">Let’s talk about<br />your research.</h2>
+          <p>Share your project and the kind of support you need. We’ll continue the conversation on WhatsApp.</p>
+        </div>
+        <form className="contact-form" onSubmit={openConsultation}>
+          <div className="contact-field">
+            <label id="project-service-label" htmlFor="project-service">What do you need help with?</label>
+            <ServicePicker id="project-service" options={inquiryOptions} value={service} onChange={setService} />
+          </div>
+          <div className="contact-field">
+            <label htmlFor="project-brief">About your project <span>(optional)</span></label>
+            <textarea
+              id="project-brief"
+              rows="3"
+              maxLength={800}
+              placeholder="Your topic, research stage or deadline"
+              value={details}
+              onChange={(event) => setDetails(event.target.value)}
+            />
+          </div>
+          <button className="button button--primary contact-submit" type="submit">
+            <MessageCircle size={18} aria-hidden="true" /> Continue to WhatsApp <ArrowUpRight size={17} aria-hidden="true" />
+          </button>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+export default function LandingPage() {
+  const [service, setService] = useState('');
+  const main = useRef(null);
+
+  useEffect(() => {
+    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const elements = [...main.current.querySelectorAll('[data-reveal]')]
+      .filter((element) => element.getBoundingClientRect().bottom > 0);
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.dataset.reveal = 'shown';
+        observer.unobserve(entry.target);
+      }
+    });
+
+    for (const element of elements) {
+      element.dataset.reveal = 'pending';
+      observer.observe(element);
+    }
+
+    return () => {
+      observer.disconnect();
+      for (const element of elements) element.dataset.reveal = '';
+    };
+  }, []);
+
+  return (
+    <>
+      <Navigation />
+      <main id="main-content" className="home-page" tabIndex={-1} ref={main}>
+        <Hero />
+        <section className="section-space services-section" id="services" aria-labelledby="services-title" tabIndex={-1}>
+          <div className="site-shell">
+            <div className="section-heading" data-reveal>
+              <span className="eyebrow">Our services</span>
+              <h2 id="services-title">From question to submission.</h2>
+              <p>Get specialist support at the stage where you need it.</p>
+            </div>
+            <div className="three-grid service-grid">
+              {services.map(({ icon: Icon, name, theme, description, topics }) => (
+                <article className={`service-card service-card--${theme}`} key={name} data-reveal>
+                  <div className="service-visual" aria-hidden="true">
+                    <span className="service-visual-tracer" />
+                    <div className="service-icon"><Icon size={25} strokeWidth={1.65} /></div>
+                  </div>
+                  <h3>{name}</h3>
+                  <p>{description}</p>
+                  <ul>
+                    {topics.map((topic) => <li key={topic}>{topic}</li>)}
+                  </ul>
+                  <a className="text-link" href="#contact" onClick={() => setService(name)} aria-label={`Discuss ${name.toLowerCase()}`}>
+                    Discuss this service <span className="service-arrow"><ArrowUpRight size={17} /></span>
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <Approach />
+
+        <section className="site-shell section-space feedback-section" aria-labelledby="feedback-title">
+          <div className="section-heading" data-reveal>
+            <span className="eyebrow">Selected feedback</span>
+            <h2 id="feedback-title">What reviewers said.</h2>
+          </div>
+          <div className="feedback-grid">
+            {feedback.map(({ quote, source, context }) => (
+              <figure className="feedback-card" key={source} data-reveal>
+                <span className="quote-icon" aria-hidden="true"><Quote size={22} /></span>
+                <blockquote>“{quote}”</blockquote>
+                <figcaption><strong>{source}</strong><span>{context}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="section-space resource-section" id="resources" aria-labelledby="resource-title" tabIndex={-1}>
+          <div className="site-shell resource-layout">
+            <div className="section-heading" data-reveal>
+              <span className="eyebrow">Resources</span>
+              <h2 id="resource-title">Research notes.</h2>
+              <p>Short guides for making better decisions as your research takes shape.</p>
+            </div>
+            <div className="resource-list">
+              {guides.map(({ subject, title, summary, advice }) => (
+                <details className="resource-guide" key={title} data-reveal>
+                  <summary>
+                    <span>
+                      <span className="eyebrow">{subject}</span>
+                      <span className="guide-title">{title}</span>
+                      <span className="guide-summary">{summary}</span>
+                    </span>
+                    <span className="resource-toggle" aria-hidden="true"><Plus size={20} /></span>
+                  </summary>
+                  <p className="guide-advice">{advice}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="site-shell section-space about-preview" aria-labelledby="about-preview-title" data-reveal>
+          <img src="/research/research-desk.webp" alt="Research notes and printed charts on a desk" width="1160" height="870" loading="lazy" />
+          <div>
+            <span className="eyebrow">About us</span>
+            <h2 id="about-preview-title">Meet The Scribe Research.</h2>
+            <p>We’re an independent research support practice. We help people ask better questions, make careful use of evidence and communicate their work clearly.</p>
+            <Link className="button button--outline" to="/about">More about us <ArrowUpRight size={18} /></Link>
+          </div>
+        </section>
+
+        <ProjectContact service={service} setService={setService} />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

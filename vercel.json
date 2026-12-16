@@ -1,10 +1,7 @@
 {
-  "buildCommand": "cd client && npm install && npm run build",
+  "installCommand": "npm --prefix client ci",
+  "buildCommand": "npm --prefix client run build",
   "outputDirectory": "client/dist",
-  "env": {
-    "VITE_API_URL": "@api_url",
-    "VITE_APP_DOMAIN": "@app_domain"
-  },
   "headers": [
     {
       "source": "/api/(.*)",

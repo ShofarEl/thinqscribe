@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon --watch . --watch .env index.js"
   },
   "keywords": ["thinqscribe", "api", "express", "mongodb"],
   "author": "",

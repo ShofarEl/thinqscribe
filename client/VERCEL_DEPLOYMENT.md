@@ -213,28 +213,19 @@ function App() {
 - Click "Functions" or "Build Logs"
 - View real-time execution logs
 
-## Vercel CLI (Optional)
+## Vercel CLI
 
-Install Vercel CLI for local testing:
+Run the CLI from the repository root and select the existing project for `www.thescriberesearch.com`.
 
 ```bash
-npm install -g vercel
-```
-
-**Commands:**
-```bash
-# Login
 vercel login
-
-# Deploy from local
-vercel
-
-# Deploy to production
-vercel --prod
-
-# View logs
-vercel logs
+vercel link
+vercel deploy
 ```
+
+The root configuration builds `client/dist`. The upload excludes the backend and local environment files. The frontend uses the hosted Render API by default. Set `VITE_API_URL` or `VITE_APP_DOMAIN` in the Vercel project environment to override those defaults.
+
+Use `vercel deploy --prod` to publish a verified build. Backend updates go to Render separately. Deploy the backend before publishing a frontend change to password validation.
 
 ## Free Tier Limits
 

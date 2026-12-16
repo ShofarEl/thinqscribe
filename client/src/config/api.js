@@ -5,10 +5,14 @@
 
 export const API_CONFIG = {
   // Base API URL - uses environment variable or defaults to localhost
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000',
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.DEV
+    ? 'http://localhost:5000'
+    : 'https://thinqscribe-1.onrender.com'),
   
   // Application domain
-  appDomain: import.meta.env.VITE_APP_DOMAIN || 'https://theskribe.com',
+  appDomain: import.meta.env.VITE_APP_DOMAIN || (import.meta.env.DEV
+    ? 'http://localhost:3000'
+    : 'https://www.thescriberesearch.com'),
   
   // API timeout (in milliseconds)
   timeout: 10000,

@@ -111,28 +111,70 @@ export const AuthProvider = ({ children }) => {
       toast.success('Account created successfully!');
       return { success: true };
     } catch (error) {
-      const message = error.response?.data?.message || error.message || 'Signup failed';
-      toast.error(message);
+      const message = error.response?.data?.message || 'Could not create your account. Try again.';
       return { success: false, error: message };
     }
   };
 
-  const forgotPassword = async (email) => {
+  const clearSession = () => {
+    localStorage.removeItem('token');
+    delete axios.defaults.headers.common['Authorization'];
+    setUser(null);
+  };
+
+  const requestPasswordReset = async (email) => {
     try {
-      const response = await axios.post('/api/auth/forgot-password', { email });
-      toast.success('Password reset instructions sent to your email');
-      return { success: true, data: response.data };
+      await axios.post('/api/auth/forgot-password', { email });
+      return { success: true };
     } catch (error) {
-      const message = error.response?.data?.message || error.message || 'Failed to send reset email';
-      toast.error(message);
-      return { success: false, error: message };
+      return { success: false, error: error.response?.data?.message || 'Could not request a reset link. Try again.' };
+    }
+  };
+
+  const resetPassword = async (token, password) => {
+    try {
+      await axios.post('/api/auth/reset-password', { token, password });
+      clearSession();
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.response?.data?.message || 'Could not reset your password. Try again.' };
+    }
+  };
+
+  const changePassword = async (currentPassword, password) => {
+    try {
+      const response = await axios.post('/api/auth/change-password', { currentPassword, password });
+      const { token } = response.data;
+      localStorage.setItem('token', token);
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      toast.success('Password updated');
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.response?.data?.message || 'Could not change your password. Try again.' };
+    }
+  };
+
+  const verifyEmail = async (token) => {
+    try {
+      await axios.post('/api/auth/verify-email', { token });
+      if (localStorage.getItem('token')) await checkAuth();
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.response?.data?.message || 'Could not confirm your email. Try again.' };
+    }
+  };
+
+  const resendVerification = async () => {
+    try {
+      const response = await axios.post('/api/auth/resend-verification');
+      return { success: true, message: response.data.message };
+    } catch (error) {
+      return { success: false, message: error.response?.data?.message || 'Could not request a confirmation link. Try again.' };
     }
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
-    delete axios.defaults.headers.common['Authorization'];
-    setUser(null);
+    clearSession();
     toast.success('Logged out successfully');
   };
 
@@ -141,7 +183,11 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     signup,
-    forgotPassword,
+    requestPasswordReset,
+    resetPassword,
+    changePassword,
+    verifyEmail,
+    resendVerification,
     logout,
     apiUrl: API_CONFIG.baseURL
   };

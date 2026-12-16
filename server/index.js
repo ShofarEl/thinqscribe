@@ -1,16 +1,20 @@
-
-import dns from 'node:dns/promises';
-dns.setServers(['8.8.8.8', '1.1.1.1']);
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.js';
+import { emailConfigurationIssue } from './services/email.js';
 
 // Load environment variables
-dotenv.config();
+dotenv.config({ path: fileURLToPath(new URL('./.env', import.meta.url)) });
+
+const emailIssue = emailConfigurationIssue();
+if (emailIssue) console.warn(`Account email disabled: ${emailIssue}`);
 
 const app = express();
+const proxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+if (Number.isSafeInteger(proxyHops) && proxyHops > 0) app.set('trust proxy', proxyHops);
 
 // Middleware - CORS Configuration with environment variable support
 const getAllowedOrigins = () => {
@@ -22,6 +26,8 @@ const getAllowedOrigins = () => {
   
   // Fallback to hardcoded origins if env var not set
   return [
+    'https://thescriberesearch.com',
+    'https://www.thescriberesearch.com',
     'https://theskribe.com',
     'https://www.theskribe.com',
     'https://api.theskribe.com',
@@ -63,7 +69,8 @@ const connectDB = async () => {
     }
 
     await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 30000,
+      connectTimeoutMS: 15000,
       socketTimeoutMS: 45000,
       maxPoolSize: 10,
       minPoolSize: 2,
@@ -164,7 +171,6 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🚀 Server is running on http://0.0.0.0:${PORT}`);
-  console.log(`📍 Domain: https://theskribe.com`);
   console.log(`🔐 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`📦 Node version: ${process.version}\n`);
 });
