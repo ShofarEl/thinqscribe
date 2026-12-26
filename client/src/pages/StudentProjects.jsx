@@ -160,7 +160,6 @@ export default function StudentProjects() {
   const nextStep = steps.find((_, index) => !completed[index]) ?? steps[3];
   const currentStep = steps.find((step) => step.anchor === hash) ?? steps[0];
   const currentIndex = steps.indexOf(currentStep);
-  const started = Boolean(projectType || service || stage || brief);
   const resume = briefReady ? steps[3] : nextStep;
 
   function chooseProject(type) {
@@ -196,9 +195,15 @@ export default function StudentProjects() {
               <h1 id="student-title">Software for your <em>student project.</em></h1>
               <p>We help you build web apps, mobile apps and research tools for final-year projects, master’s theses and coursework.</p>
               <div className="build-actions">
-                <Link className="build-cta" to={resume.anchor}>
-                  {started ? 'Resume your plan' : 'Plan your project'} <ArrowRight size={19} aria-hidden="true" />
-                </Link>
+                <a
+                  className="build-cta"
+                  href={whatsappLink('Hello, I’d like to discuss software development for my student project.', writerPhones.general)}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Get in touch on WhatsApp"
+                >
+                  <MessageCircle size={19} aria-hidden="true" /> Get in touch
+                </a>
                 <Link className="build-link" to="#build-portfolio">View portfolio <ArrowDown size={16} aria-hidden="true" /></Link>
               </div>
             </div>
