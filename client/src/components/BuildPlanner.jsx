@@ -1,11 +1,10 @@
-import { ArrowRight, Check, ClipboardCheck, Code2, Lightbulb } from 'lucide-react';
-import { useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const stages = [
-  { title: 'I have an idea', icon: Lightbulb, next: 'Write down who will use it and the one problem it should solve.' },
-  { title: 'I have a brief', icon: ClipboardCheck, next: 'Identify what your supervisor or marking rubric requires for the first demo.' },
-  { title: 'I’ve started building', icon: Code2, next: 'List what already works and the first issue or missing feature you want to tackle.' },
+  { title: 'I have an idea', next: 'Write down who will use it and the one problem it should solve.' },
+  { title: 'I have a brief', next: 'Identify what your supervisor or marking rubric requires for the first demo.' },
+  { title: 'I’ve started building', next: 'List what already works and the first issue or missing feature you want to tackle.' },
 ];
 
 const handoverItems = [
@@ -15,58 +14,35 @@ const handoverItems = [
 ];
 
 export default function BuildPlanner({ service, stage, onStageChange, reference, handover, onToggleHandover }) {
-  const firstStage = useRef(null);
-
   return (
-    <section className="site-shell section-space build-lab build-section" id="build-lab" aria-labelledby="build-lab-title" tabIndex={-1}>
-      <div className="student-section-heading">
-        <h2 id="build-lab-title">Plan your first milestone</h2>
-        <p>Choose where you’re starting from, then decide what you’ll need for the demo.</p>
+    <>
+      <h2>Plan your first demo</h2>
+      <fieldset className="build-stage">
+        <legend>Where are you starting from?</legend>
+        {stages.map((option) => (
+          <label key={option.title}>
+            <input type="radio" name="stage" checked={stage === option} onChange={() => onStageChange(option)} />
+            {option.title}
+          </label>
+        ))}
+        {stage && <button type="button" className="build-link" onClick={() => onStageChange(null)}>Clear choice</button>}
+      </fieldset>
+      <div className="build-milestone" aria-live="polite">
+        <h3>Your first milestone</h3>
+        {service ? <p>{service.milestone}</p> : <Link className="build-link" to="#software">Select software for a suggested milestone <ArrowRight size={16} /></Link>}
+        {stage && <p>{stage.next}</p>}
+        {reference && <p><strong>{reference.title}</strong> · {reference.tip}</p>}
       </div>
-
-      <div className="build-lab-panel">
-        <fieldset className="build-stage">
-          <legend>Where are you starting from?</legend>
-          <div className="build-lab-options">
-            {stages.map((option, index) => (
-              <label className="build-lab-option" key={option.title}>
-                <input ref={index === 0 ? firstStage : undefined} type="radio" name="build-stage" checked={stage?.title === option.title} onChange={() => onStageChange(option)} />
-                <option.icon size={20} strokeWidth={1.8} aria-hidden="true" />
-                <span>{option.title}</span>
-                <span className="build-lab-option-mark" aria-hidden="true" />
-              </label>
-            ))}
-          </div>
-          {stage && <button className="build-clear-stage" type="button" onClick={() => { onStageChange(null); firstStage.current?.focus(); }}>Clear starting point</button>}
-        </fieldset>
-
-        <div className="build-milestone">
-          <h3><ClipboardCheck size={22} aria-hidden="true" /> Your first milestone</h3>
-          {service ? (
-            <p>{service.milestone}</p>
-          ) : (
-            <p><Link className="build-inline-link" to="#student-services">Choose what you want to build</Link> to see a suggested milestone.</p>
-          )}
-          {stage && <p className="build-milestone-stage"><strong>Next action</strong> {stage.next}</p>}
-          {reference && <p className="build-milestone-reference"><strong>From the portfolio</strong> {reference.tip}</p>}
-        </div>
-      </div>
-
-      <div className="build-handover">
-        <div className="build-handover-heading">
-          <h3>What should be ready for your demo?</h3>
-          <p>{handover.length} of {handoverItems.length} selected</p>
-        </div>
-        <div className="build-handover-options" role="group" aria-label="Demo deliverables">
-          {handoverItems.map(({ title, description }) => (
-            <button type="button" key={title} className="build-handover-option" aria-pressed={handover.includes(title)} onClick={() => onToggleHandover(title)}>
-              <span><strong>{title}</strong><small>{description}</small></span>
-              <span className="build-handover-mark" aria-hidden="true">{handover.includes(title) && <Check size={15} />}</span>
-            </button>
-          ))}
-        </div>
-        <Link className="button button--primary" to="#student-brief">Review your brief <ArrowRight size={18} aria-hidden="true" /></Link>
-      </div>
-    </section>
+      <fieldset className="build-deliverables">
+        <legend>What would you like to take away?</legend>
+        {handoverItems.map(({ title, description }) => (
+          <label key={title}>
+            <input type="checkbox" checked={handover.includes(title)} onChange={() => onToggleHandover(title)} />
+            <span>{title}<small>{description}</small></span>
+          </label>
+        ))}
+      </fieldset>
+      <Link className="build-cta" to="#student-brief">Review your brief <ArrowRight size={18} aria-hidden="true" /></Link>
+    </>
   );
 }

@@ -11,7 +11,7 @@ const links = [
   { name: 'Resources', to: '/#resources' },
 ];
 
-export default function Navigation({ contactTo = '/#contact' }) {
+export default function Navigation({ contactTo = '/#contact', sectionLinks }) {
   const { user } = useAuth();
   const { pathname, hash, key } = useLocation();
   const [openAt, setOpenAt] = useState(null);
@@ -51,23 +51,31 @@ export default function Navigation({ contactTo = '/#contact' }) {
         </button>
         <nav id="primary-navigation" className="site-nav" data-open={open} aria-label="Main navigation">
           <div className="nav-pages">
-            <NavLink to={mainSiteLink('/writers')} onClick={() => setOpenAt(null)}>Writers</NavLink>
-            <Link
-              to={buildHome}
-              aria-current={pathname.replace(/\/$/, '') === buildPath || (isBuildHost && pathname === '/') ? 'page' : undefined}
-              onClick={() => setOpenAt(null)}
-            >For students</Link>
-            {links.map(({ name, to }) => (
-              <Link
-                key={to}
-                to={mainSiteLink(to)}
-                aria-current={!isBuildHost && pathname + hash === to ? 'location' : undefined}
-                onClick={() => setOpenAt(null)}
-              >
+            {sectionLinks ? sectionLinks.map(({ name, to }) => (
+              <Link key={to} to={to} aria-current={hash === to ? 'location' : undefined} onClick={() => setOpenAt(null)}>
                 {name}
               </Link>
-            ))}
-            <NavLink to={mainSiteLink('/about')} onClick={() => setOpenAt(null)}>About</NavLink>
+            )) : (
+              <>
+                <NavLink to={mainSiteLink('/writers')} onClick={() => setOpenAt(null)}>Writers</NavLink>
+                <Link
+                  to={buildHome}
+                  aria-current={pathname.replace(/\/$/, '') === buildPath || (isBuildHost && pathname === '/') ? 'page' : undefined}
+                  onClick={() => setOpenAt(null)}
+                >For students</Link>
+                {links.map(({ name, to }) => (
+                  <Link
+                    key={to}
+                    to={mainSiteLink(to)}
+                    aria-current={!isBuildHost && pathname + hash === to ? 'location' : undefined}
+                    onClick={() => setOpenAt(null)}
+                  >
+                    {name}
+                  </Link>
+                ))}
+                <NavLink to={mainSiteLink('/about')} onClick={() => setOpenAt(null)}>About</NavLink>
+              </>
+            )}
           </div>
           <div className="nav-actions">
             <Link to={mainSiteLink(accountPath)} onClick={() => setOpenAt(null)}>{accountLabel}</Link>

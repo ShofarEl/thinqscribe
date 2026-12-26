@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BookOpen, Check, ClipboardList,
-  Code2, Compass, Database, FileText, FlaskConical, Globe, GraduationCap, Layers,
-  ListChecks, MessageCircle, Plus, Smartphone, Wrench,
+  ArrowDown, ArrowRight, BarChart3, BookOpen, Check,
+  Database, FlaskConical, Globe, GraduationCap, Layers,
+  MessageCircle, Plus, Smartphone, Wrench,
 } from 'lucide-react';
 import BuildPlanner from '../components/BuildPlanner';
 import BuildPortfolio from '../components/BuildPortfolio';
@@ -15,23 +15,23 @@ import './BuildExperience.css';
 
 const projectTypes = [
   {
-    title: 'Final-year projects',
+    title: 'Final-year project',
     icon: GraduationCap,
-    description: 'Build a web app, mobile app or working system you can demonstrate and explain at your defence.',
+    description: 'A working system for your undergraduate defence.',
     level: 'Undergraduate',
     type: 'Final-year project / capstone',
   },
   {
-    title: 'Master’s & postgraduate projects',
+    title: 'Master’s or postgraduate research',
     icon: FlaskConical,
-    description: 'Develop a research prototype, simulation or data tool that supports your dissertation or thesis.',
+    description: 'A prototype, simulation or data tool for a thesis.',
     level: 'Postgraduate',
     type: 'Dissertation / thesis project',
   },
   {
     title: 'Coursework & term papers',
     icon: BookOpen,
-    description: 'Get help with a coding assignment, group build or the software component of a term paper.',
+    description: 'An assignment, group build or short experiment.',
     type: 'Coursework / term paper',
   },
 ];
@@ -95,70 +95,78 @@ const questions = [
 const studyLevels = ['Undergraduate', 'Postgraduate', 'Other / not sure'];
 const projectOptions = [...projectTypes.map(({ type }) => type), 'Other student project'];
 
-function BuildCheckpoints({ checkpoints }) {
-  const completeCount = checkpoints.filter(({ complete }) => complete).length;
-  const next = checkpoints.find(({ complete }) => !complete);
+const steps = [
+  { title: 'Project', anchor: '#student-services' },
+  { title: 'Software', anchor: '#software' },
+  { title: 'Plan', anchor: '#build-lab' },
+  { title: 'Brief', anchor: '#student-brief' },
+];
 
+const navigation = [
+  { name: 'Project planner', to: steps[0].anchor },
+  { name: 'Portfolio', to: '#build-portfolio' },
+  { name: 'FAQs', to: '#build-faq' },
+];
+
+function ChoiceList({ options, selected, onPick, next }) {
   return (
-    <nav className="build-checkpoints" aria-label="Build checkpoints">
-      <div className="site-shell build-checkpoints-inner">
-        <p className="build-checkpoints-count">{completeCount} of {checkpoints.length} complete</p>
-        <p className="sr-only" role="status">{completeCount} of {checkpoints.length} build checkpoints complete</p>
-        <ol>
-          {checkpoints.map(({ title, anchor, icon: Icon, complete }) => (
-            <li key={anchor} data-complete={complete}>
-              <Link to={anchor} aria-current={next?.anchor === anchor ? 'step' : undefined}>
-                {complete ? <Check size={18} aria-hidden="true" /> : <Icon size={18} aria-hidden="true" />}
-                <span>{title}{complete && <span className="sr-only"> complete</span>}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </nav>
+    <div className="build-choices">
+      {options.map((option) => {
+        const Icon = option.icon;
+        const current = selected === option;
+        return (
+          <Link
+            className="build-choice"
+            key={option.title}
+            aria-current={current ? 'true' : undefined}
+            to={next}
+            onClick={() => onPick(option)}
+          >
+            <Icon size={25} strokeWidth={1.5} aria-hidden="true" />
+            <span><strong>{option.title}</strong><small>{option.description}</small></span>
+            {current ? <Check size={21} aria-hidden="true" /> : <ArrowRight size={21} aria-hidden="true" />}
+          </Link>
+        );
+      })}
+    </div>
   );
 }
 
 export default function StudentProjects() {
+  const { hash } = useLocation();
   const [level, setLevel] = useState('');
   const [projectType, setProjectType] = useState('');
-  const [service, setService] = useState('');
+  const [service, setService] = useState(null);
   const [stage, setStage] = useState(null);
   const [reference, setReference] = useState(null);
   const [handover, setHandover] = useState([]);
   const [brief, setBrief] = useState('');
-  const [hasReviewedBrief, setHasReviewedBrief] = useState(false);
-  const briefInput = useRef(null);
-  const selectedService = services.find(({ title }) => title === service);
+  const [reviewedMessage, setReviewedMessage] = useState('');
+  const selectedProject = projectTypes.find(({ type }) => type === projectType);
   const hasPlan = Boolean(stage && service);
   const briefReady = Boolean(level && projectType && (brief.trim() || hasPlan));
-  const checkpoints = [
-    { title: 'Scope', anchor: '#student-services', icon: Layers, complete: Boolean(projectType && service) },
-    { title: 'Explore', anchor: '#build-portfolio', icon: Compass, complete: Boolean(reference) },
-    { title: 'Plan', anchor: '#build-lab', icon: ListChecks, complete: Boolean(stage) },
-    { title: 'Brief', anchor: '#student-brief', icon: FileText, complete: briefReady && hasReviewedBrief },
-  ];
-  const nextCheckpoint = checkpoints.find(({ complete }) => !complete);
-  const heroDestination = briefReady ? '#student-brief' : nextCheckpoint.anchor;
   const message = [
     'Hello, I’d like to discuss software development for a student project with The Scribe Research.',
     level && `Academic level: ${level}`,
     projectType && `Project type: ${projectType}`,
-    service && `Support needed: ${service}`,
+    service && `Support needed: ${service.title}`,
     stage && `Current stage: ${stage.title}`,
     reference && `Method I’d like to discuss: ${reference.title}`,
     handover.length > 0 && `Demo deliverables: ${handover.join(', ')}`,
     brief.trim() && `Project brief:\n${brief.trim()}`,
   ].filter(Boolean).join('\n\n');
 
-  function pickStage(option) {
-    setStage(option);
-    briefInput.current?.setCustomValidity('');
-  }
+  const completed = [Boolean(projectType), Boolean(service), Boolean(stage), briefReady && reviewedMessage === message];
+  const nextStep = steps.find((_, index) => !completed[index]) ?? steps[3];
+  const currentStep = steps.find((step) => step.anchor === hash) ?? steps[0];
+  const currentIndex = steps.indexOf(currentStep);
+  const started = Boolean(projectType || service || stage || brief);
+  const resume = briefReady ? steps[3] : nextStep;
 
-  function pickService(title) {
-    setService(title);
-    briefInput.current?.setCustomValidity('');
+  function chooseProject(type) {
+    const project = projectTypes.find((option) => option.type === type);
+    if (project?.level) setLevel(project.level);
+    setProjectType(type);
   }
 
   function toggleHandover(item) {
@@ -168,162 +176,146 @@ export default function StudentProjects() {
   function openWhatsApp(event) {
     event.preventDefault();
     if (!briefReady) {
-      briefInput.current.setCustomValidity('Please add a short description of your project.');
-      briefInput.current.reportValidity();
+      const field = event.currentTarget.elements.brief;
+      field.setCustomValidity('Please add a short description of your project.');
+      field.reportValidity();
       return;
     }
     window.location.assign(whatsappLink(message, writerPhones.technical));
   }
 
   return (
-    <>
-      <Navigation contactTo="#student-brief" />
+    <div className="build-site">
+      <Navigation contactTo="#student-brief" sectionLinks={navigation} />
       <main id="main-content" className="student-page" tabIndex={-1}>
-        <div className="student-hero-background">
-          <section className="site-shell student-hero" aria-labelledby="student-title">
-            <div className="student-hero-copy">
-              <span className="eyebrow student-context"><Code2 size={16} aria-hidden="true" /> Undergraduate & postgraduate</span>
-              <h1 id="student-title">Software for your <span>student project.</span></h1>
-              <p>Turn your final-year project, master’s research or coursework into a working web app, mobile app or prototype you can explain and demonstrate.</p>
-              <div className="student-hero-actions">
-                <Link className="button button--primary" to={heroDestination}>
-                  {briefReady ? 'Review your brief' : projectType || service ? 'Continue your build' : 'Start your build'} <ArrowUpRight size={19} aria-hidden="true" />
+        <section className="build-hero" aria-labelledby="student-title">
+          <img src="/research/student-projects-hero.webp" alt="Two students working together on a laptop in a university computer lab" width="1280" height="960" fetchPriority="high" />
+          <div className="site-shell">
+            <div className="build-intro">
+              <p className="build-kicker">Undergraduate &amp; postgraduate</p>
+              <h1 id="student-title">Software for your <em>student project.</em></h1>
+              <p>We help you build web apps, mobile apps and research tools for final-year projects, master’s theses and coursework.</p>
+              <div className="build-actions">
+                <Link className="build-cta" to={resume.anchor}>
+                  {started ? 'Resume your plan' : 'Plan your project'} <ArrowRight size={19} aria-hidden="true" />
                 </Link>
-                <Link className="button button--outline" to="#build-portfolio">See our portfolio <ArrowDown size={17} aria-hidden="true" /></Link>
+                <Link className="build-link" to="#build-portfolio">View portfolio <ArrowDown size={16} aria-hidden="true" /></Link>
               </div>
             </div>
-
-            <div className="student-hero-visual">
-              <img src="/research/student-projects-hero.webp" alt="Two students working together on a laptop in a university computer lab" width="1280" height="960" fetchPriority="high" />
-              <div className="student-handover">
-                <p><ClipboardList size={16} aria-hidden="true" /> Your workspace</p>
-                <ul>
-                  <li>{projectType || 'Choose a project type'}</li>
-                  <li>{service || 'Choose what to build'}</li>
-                </ul>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <BuildCheckpoints checkpoints={checkpoints} />
-
-        <section className="site-shell section-space student-services build-section" id="student-services" aria-labelledby="student-services-title" tabIndex={-1}>
-          <div className="student-section-heading">
-            <h2 id="student-services-title">Scope your project</h2>
-            <p>Choose your academic project and the software you need. Both go into your brief.</p>
-          </div>
-          <h3 className="build-scope-label" id="student-project-types-title">Project type</h3>
-          <div className="student-project-types" role="group" aria-labelledby="student-project-types-title">
-            {projectTypes.map(({ title, icon: Icon, description, level: projectLevel, type }) => (
-              <button
-                className="student-type"
-                key={type}
-                type="button"
-                aria-pressed={type === projectType}
-                onClick={() => {
-                  if (projectLevel) setLevel(projectLevel);
-                  setProjectType(type);
-                }}
-              >
-                <span className="student-icon"><Icon size={22} strokeWidth={1.8} aria-hidden="true" /></span>
-                <span className="student-type-copy">
-                  <strong>{title}</strong>
-                  <span>{description}</span>
-                </span>
-                {type === projectType && <Check className="student-type-selection" size={18} aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
-          <h3 className="build-scope-label build-scope-label--software" id="build-software-label">Software you need</h3>
-          <div className="student-services-grid" role="group" aria-labelledby="build-software-label">
-            {services.map(({ title, icon: Icon, description }) => (
-              <button className="student-service" key={title} type="button" aria-pressed={title === service} onClick={() => pickService(title === service ? '' : title)}>
-                <span className="student-icon"><Icon size={24} strokeWidth={1.7} aria-hidden="true" /></span>
-                <span className="student-service-copy"><strong>{title}</strong><span>{description}</span></span>
-                {title === service && <Check className="student-type-selection" size={18} aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
-          <div className="build-step-actions">
-            <Link className="button button--primary" to="#build-portfolio">Explore case studies <ArrowRight size={18} aria-hidden="true" /></Link>
-            <Link className="button button--outline" to="#build-lab">Go to planning</Link>
           </div>
         </section>
 
-        <BuildPortfolio reference={reference} onReferenceChange={(method) => setReference(reference?.title === method.title ? null : method)} />
-        <BuildPlanner service={selectedService} stage={stage} onStageChange={pickStage} reference={reference} handover={handover} onToggleHandover={toggleHandover} />
-
-        <section className="site-shell student-contact build-section" id="student-brief" aria-labelledby="student-brief-title" tabIndex={-1}>
-          <div className="student-contact-panel">
-            <div className="student-contact-copy">
-              <div className="student-section-heading">
-                <h2 id="student-brief-title">Review your project brief</h2>
-                <p>Your choices are already here. Add your requirements and deadline, then review the message you’ll send on WhatsApp.</p>
-              </div>
-              <div className="build-brief-summary">
-                <p><FileText size={17} aria-hidden="true" /> {briefReady ? 'Ready to share' : 'Draft in progress'}</p>
-                <dl>
-                  <div><dt>Starting point</dt><dd>{stage?.title ?? 'Not selected'}</dd></div>
-                  <div><dt>Saved method</dt><dd>{reference?.title ?? 'None saved'}</dd></div>
-                  <div><dt>Demo deliverables</dt><dd>{handover.length ? handover.join(', ') : 'Not selected'}</dd></div>
-                </dl>
-                <Link to="#build-lab" className="build-inline-link">Edit your plan <ArrowRight size={16} aria-hidden="true" /></Link>
-              </div>
-            </div>
-
-            <form className="student-form" onSubmit={openWhatsApp}>
-              <label>
-                Academic level
-                <select value={level} onChange={(event) => setLevel(event.target.value)} required>
-                  <option value="" disabled>Select your level</option>
-                  {studyLevels.map((option) => <option key={option}>{option}</option>)}
-                </select>
-              </label>
-              <label>
-                Project type
-                <select value={projectType} onChange={(event) => setProjectType(event.target.value)} required>
-                  <option value="" disabled>Select your project type</option>
-                  {projectOptions.map((option) => <option key={option}>{option}</option>)}
-                </select>
-              </label>
-              <label className="student-form-wide">
-                <span>Development support <span className="student-optional">(optional)</span></span>
-                <select value={service} onChange={(event) => pickService(event.target.value)}>
-                  <option value="">Help me decide</option>
-                  {services.map(({ title }) => <option key={title}>{title}</option>)}
-                </select>
-              </label>
-              <label className="student-form-wide">
-                <span>Project brief {hasPlan && <span className="student-optional">(optional)</span>}</span>
-                <textarea ref={briefInput} name="brief" rows={4} maxLength={1000} required={!hasPlan} autoComplete="off" value={brief} onChange={(event) => { event.target.setCustomValidity(''); setBrief(event.target.value); }} placeholder="For example, a hostel booking app for my final-year project, with a demo due in June." />
-              </label>
-              <details className="student-form-wide build-message-preview" onToggle={(event) => { if (event.currentTarget.open && briefReady) setHasReviewedBrief(true); }}>
-                <summary>Preview WhatsApp message <Plus size={17} aria-hidden="true" /></summary>
-                <p>{message}</p>
-              </details>
-              <button className="button button--primary student-form-wide" type="submit">
-                <MessageCircle size={19} aria-hidden="true" /> Continue to WhatsApp <ArrowRight size={18} aria-hidden="true" />
-              </button>
-              <p className="student-form-note student-form-wide">Review and send your message in WhatsApp.</p>
-            </form>
+        <section id={currentStep.anchor.slice(1)} className="site-shell build-workspace" tabIndex={-1} aria-label="Project planner">
+          <nav className="build-progress" aria-label="Project planner steps">
+            <p className="build-kicker">Project planner</p>
+            <ol>
+              {steps.map(({ title, anchor }, index) => (
+                <li key={anchor}>
+                  <Link to={anchor} aria-current={index === currentIndex ? 'step' : undefined} data-done={completed[index]}>
+                    <span>{completed[index] ? <Check size={16} aria-label="Complete" /> : index + 1}</span>
+                    {title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <div className="build-work" key={currentStep.anchor}>
+            {currentIndex === 0 && (
+              <>
+                <h2>What’s your project?</h2>
+                <ChoiceList options={projectTypes} selected={selectedProject} onPick={({ type }) => chooseProject(type)} next="#software" />
+                <Link className="build-link" to="#software" onClick={() => chooseProject('Other student project')}>Another student project <ArrowRight size={16} aria-hidden="true" /></Link>
+              </>
+            )}
+            {currentIndex === 1 && (
+              <>
+                <h2>What are you building?</h2>
+                <ChoiceList options={services} selected={service} onPick={setService} next="#build-lab" />
+                <Link className="build-link" to="#build-lab" onClick={() => setService(null)}>Help me decide <ArrowRight size={16} aria-hidden="true" /></Link>
+              </>
+            )}
+            {currentIndex === 2 && (
+              <BuildPlanner service={service} stage={stage} onStageChange={setStage} reference={reference} handover={handover} onToggleHandover={toggleHandover} />
+            )}
+            {currentIndex === 3 && (
+              <>
+                <h2>Your project brief</h2>
+                <p>Tell us your topic, requirements and deadline. We’ll discuss the scope and cost with you on WhatsApp.</p>
+                <form className="student-form" onSubmit={openWhatsApp}>
+                  <label>
+                    Academic level
+                    <select value={level} onChange={(event) => setLevel(event.target.value)} required>
+                      <option value="" disabled>Select your level</option>
+                      {studyLevels.map((option) => <option key={option}>{option}</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    Project type
+                    <select value={projectType} onChange={(event) => chooseProject(event.target.value)} required>
+                      <option value="" disabled>Select project type</option>
+                      {projectOptions.map((option) => <option key={option}>{option}</option>)}
+                    </select>
+                  </label>
+                  <label className="student-form-wide">
+                    Development support
+                    <select value={service?.title ?? ''} onChange={(event) => setService(services.find(({ title }) => title === event.target.value))}>
+                      <option value="">Help me decide</option>
+                      {services.map(({ title }) => <option key={title}>{title}</option>)}
+                    </select>
+                  </label>
+                  <label className="student-form-wide">
+                    Project details {hasPlan && '(optional)'}
+                    <textarea name="brief" rows={3} maxLength={1000} required={!hasPlan} value={brief} onChange={(event) => {
+                      event.target.setCustomValidity('');
+                      setBrief(event.target.value);
+                    }} placeholder="I’m building a hostel booking app. My first demo is due in June." />
+                  </label>
+                  {(stage || handover.length > 0) && (
+                    <div className="student-form-wide build-review">
+                      <p>{[stage?.title, ...handover].filter(Boolean).join(' · ')}</p>
+                      <Link className="build-link" to="#build-lab">Edit plan</Link>
+                    </div>
+                  )}
+                  {reference && (
+                    <div className="student-form-wide build-review">
+                      <p>Saved method · {reference.title}</p>
+                      <button className="build-link" type="button" onClick={() => setReference(null)}>Remove</button>
+                    </div>
+                  )}
+                  <details className="student-form-wide build-message-preview" onToggle={(event) => {
+                    if (event.currentTarget.open) setReviewedMessage(message);
+                  }}>
+                    <summary>Preview WhatsApp message <Plus size={18} aria-hidden="true" /></summary>
+                    <p>{message}</p>
+                  </details>
+                  <button className="build-cta student-form-wide" type="submit">
+                    <MessageCircle size={18} aria-hidden="true" /> Continue to WhatsApp
+                  </button>
+                </form>
+              </>
+            )}
           </div>
         </section>
 
-        <section className="site-shell section-space student-faq" aria-labelledby="student-faq-title">
-          <div className="student-section-heading"><h2 id="student-faq-title">Questions about your build</h2></div>
-          <div className="student-faq-list">
+        <BuildPortfolio reference={reference} onReferenceChange={(method) => setReference(reference === method ? null : method)} resume={resume.anchor} />
+
+        <section className="site-shell build-faq" id="build-faq" tabIndex={-1} aria-labelledby="student-faq-title">
+          <div>
+            <p className="build-kicker">FAQs</p>
+            <h2 id="student-faq-title">Common questions</h2>
+          </div>
+          <div>
             {questions.map(({ question, answer, link, action }) => (
               <details key={question}>
                 <summary>{question}<Plus size={20} aria-hidden="true" /></summary>
                 <p>{answer}</p>
-                <Link className="text-link" to={link}>{action} <ArrowRight size={16} aria-hidden="true" /></Link>
+                <Link className="build-link" to={link}>{action} <ArrowRight size={16} aria-hidden="true" /></Link>
               </details>
             ))}
           </div>
         </section>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
