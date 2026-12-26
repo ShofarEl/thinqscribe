@@ -13,7 +13,8 @@ import { whatsappLink, writerPhones } from '../config/contact';
 import './StudentProjects.css';
 import './BuildExperience.css';
 
-const studentWhatsApp = whatsappLink('Hello, I’d like to discuss software development for my student project.', writerPhones.general);
+const projectGreeting = 'Hi, I’d like to discuss my Tech Project.';
+const studentWhatsApp = whatsappLink(projectGreeting, writerPhones.general);
 
 const projectTypes = [
   {
@@ -148,7 +149,7 @@ export default function StudentProjects() {
   const hasPlan = Boolean(stage && service);
   const briefReady = Boolean(level && projectType && (brief.trim() || hasPlan));
   const message = [
-    'Hello, I’d like to discuss software development for a student project with The Scribe Research.',
+    projectGreeting,
     level && `Academic level: ${level}`,
     projectType && `Project type: ${projectType}`,
     service && `Support needed: ${service.title}`,
