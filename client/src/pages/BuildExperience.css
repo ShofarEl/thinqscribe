@@ -22,10 +22,14 @@
   font-size: 16px;
 }
 .build-site .site-shell { width: var(--layout); }
-.build-site .site-header { position: relative; border: none; background: var(--night); color: white; }
+html:has(.build-site .site-header) {
+  --build-header-height: 80px;
+  scroll-padding-top: var(--build-header-height);
+}
+.build-site .site-header { position: sticky; top: 0; z-index: 10; border: none; background: var(--night); color: white; }
 .build-site .brand { color: white; }
 .build-site .brand img { filter: invert(1); }
-.build-site .header-inner { grid-template-columns: max-content 1fr; min-height: 80px; }
+.build-site .header-inner { grid-template-columns: max-content 1fr; min-height: var(--build-header-height); }
 .build-site .site-nav { grid-template-columns: 1fr auto; }
 .build-site .nav-pages { padding: 0; gap: clamp(20px, 3.1vw, 48px); }
 .build-site .site-nav a:not(.button) { font-size: 14px; font-weight: 500; }
@@ -35,7 +39,6 @@
 .build-site .button, .build-cta { border-radius: 4px; }
 .build-site .site-footer { background: var(--night); }
 .build-site .site-header :focus-visible, .build-hero :focus-visible { outline-color: white; }
-html:has(.build-site .site-header) { scroll-padding-top: 0; }
 .build-site :is(main, section)[tabindex="-1"] { scroll-margin-top: 0; outline: none; }
 .student-page h1, .student-page h2 {
   font-family: var(--display);
@@ -224,9 +227,15 @@ html:has(.build-site .site-header) { scroll-padding-top: 0; }
   }
 }
 @media (max-width: 920px) {
-  .build-site .header-inner { min-height: 68px; }
+  html:has(.build-site .site-header) { --build-header-height: 68px; }
   .build-site .menu-toggle { border: 0; border-radius: 0; }
-  .build-site .site-nav[data-open=true] { grid-template-columns: 1fr; color: var(--night); padding-inline: var(--gutter); }
+  .build-site .site-nav[data-open=true] {
+    grid-template-columns: 1fr;
+    max-height: calc(100dvh - var(--build-header-height));
+    overflow-y: auto;
+    color: var(--night);
+    padding-inline: var(--gutter);
+  }
   .build-site .nav-pages { gap: 0; }
   .build-site .site-nav a:not(.button):is(:hover, [aria-current]) { color: var(--blue); }
   .build-site .site-nav .button { background: var(--night); color: white; }
