@@ -21,7 +21,7 @@ const projects = [
     method: { title: 'Timed user testing', tip: 'Give users the same task and time limit so you can compare how each version performs.' },
   },
   {
-    title: 'Beyond Polishing',
+    title: 'Beyond Refinement',
     category: 'Thesis research · AI feedback',
     theme: 'wifi',
     summary: 'A research application that compares two AI feedback styles as students frame a data science problem about Wi-Fi infrastructure.',
