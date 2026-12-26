@@ -2,6 +2,7 @@ import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Brand from './Brand';
 import { whatsappLink } from '../config/contact';
+import { buildHome, mainSiteLink } from '../config/site';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function SiteFooter() {
@@ -17,17 +18,18 @@ export default function SiteFooter() {
           </div>
           <nav aria-label="Explore The Scribe Research">
             <h2>Explore</h2>
-            <Link to="/#services">Services</Link>
-            <Link to="/#approach">How we work</Link>
-            <Link to="/#resources">Resources</Link>
+            <Link to={mainSiteLink('/#services')}>Services</Link>
+            <Link to={buildHome}>Student projects</Link>
+            <Link to={mainSiteLink('/#approach')}>How we work</Link>
+            <Link to={mainSiteLink('/#resources')}>Resources</Link>
             <a href="https://ai.thinqscribe.com" target="_blank" rel="noreferrer">AI tools</a>
-            <Link to="/about">About us</Link>
+            <Link to={mainSiteLink('/about')}>About us</Link>
           </nav>
           <nav aria-label="Research support">
             <h2>Work with us</h2>
-            <Link to="/#contact">Discuss a project</Link>
-            <Link to="/writers">Browse our writers</Link>
-            <Link to={user ? '/profile' : '/login'}>{user ? 'My account' : 'Client sign in'}</Link>
+            <Link to={mainSiteLink('/#contact')}>Discuss a project</Link>
+            <Link to={mainSiteLink('/writers')}>Browse our writers</Link>
+            <Link to={mainSiteLink(user ? '/profile' : '/login')}>{user ? 'My account' : 'Client sign in'}</Link>
           </nav>
           <div className="footer-whatsapp">
             <a

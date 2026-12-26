@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import Brand from './Brand';
+import { buildHome, buildPath, isBuildHost, mainSiteLink } from '../config/site';
 import { useAuth } from '../contexts/AuthContext';
 
 const links = [
-  { name: 'Services', to: '/#services' },
+  { name: 'Expertise', to: '/#services' },
   { name: 'How we work', to: '/#approach' },
   { name: 'Resources', to: '/#resources' },
 ];
 
-export default function Navigation() {
+export default function Navigation({ contactTo = '/#contact' }) {
   const { user } = useAuth();
   const { pathname, hash, key } = useLocation();
   const [openAt, setOpenAt] = useState(null);
@@ -50,22 +51,27 @@ export default function Navigation() {
         </button>
         <nav id="primary-navigation" className="site-nav" data-open={open} aria-label="Main navigation">
           <div className="nav-pages">
-            <NavLink to="/writers" onClick={() => setOpenAt(null)}>Writers</NavLink>
+            <NavLink to={mainSiteLink('/writers')} onClick={() => setOpenAt(null)}>Writers</NavLink>
+            <Link
+              to={buildHome}
+              aria-current={pathname.replace(/\/$/, '') === buildPath || (isBuildHost && pathname === '/') ? 'page' : undefined}
+              onClick={() => setOpenAt(null)}
+            >For students</Link>
             {links.map(({ name, to }) => (
               <Link
                 key={to}
-                to={to}
-                aria-current={pathname + hash === to ? 'location' : undefined}
+                to={mainSiteLink(to)}
+                aria-current={!isBuildHost && pathname + hash === to ? 'location' : undefined}
                 onClick={() => setOpenAt(null)}
               >
                 {name}
               </Link>
             ))}
-            <NavLink to="/about" onClick={() => setOpenAt(null)}>About</NavLink>
+            <NavLink to={mainSiteLink('/about')} onClick={() => setOpenAt(null)}>About</NavLink>
           </div>
           <div className="nav-actions">
-            <Link to={accountPath} onClick={() => setOpenAt(null)}>{accountLabel}</Link>
-            <Link className="button button--primary button--small" to="/#contact" onClick={() => setOpenAt(null)}>
+            <Link to={mainSiteLink(accountPath)} onClick={() => setOpenAt(null)}>{accountLabel}</Link>
+            <Link className="button button--primary button--small" to={contactTo} onClick={() => setOpenAt(null)}>
               Get in touch <ArrowUpRight size={16} />
             </Link>
           </div>

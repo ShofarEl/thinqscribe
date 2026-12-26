@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { initializeAllPixels, trackUserActions } from './config/tracking';
+import { buildHome, buildPath, isBuildHost } from './config/site';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -12,6 +13,7 @@ import ChangePassword from './pages/ChangePassword';
 import VerifyEmail from './pages/VerifyEmail';
 import Writers from './pages/Writers';
 import Scribes from './pages/Scribes';
+import StudentProjects from './pages/StudentProjects';
 import About from './pages/About';
 import Profile from './pages/Profile';
 
@@ -20,6 +22,7 @@ const pageTitles = {
   '/about': 'About',
   '/writers': 'Academic Writers',
   '/scribes': 'Academic Writers',
+  [buildPath]: 'Build — Student Software Development',
   '/login': 'Sign in',
   '/signup': 'Create an account',
   '/forgot-password': 'Recover your account',
@@ -47,6 +50,11 @@ function PublicRoute({ children }) {
   return !user ? children : <Navigate to="/writers" replace />;
 }
 
+function LegacyBuildRoute() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: buildHome, search, hash }} replace />;
+}
+
 function AppRoutes() {
   const { pathname, hash, key } = useLocation();
 
@@ -61,12 +69,14 @@ function AppRoutes() {
   }, [pathname, hash, key]);
 
   useEffect(() => {
-    document.title = pathname === '/' ? pageTitles['/'] : `${pageTitles[pathname] || 'Research with clarity'} | The Scribe Research`;
+    const normalizedPath = pathname.replace(/\/$/, '') || '/';
+    const pagePath = isBuildHost && normalizedPath === '/' ? buildPath : normalizedPath;
+    document.title = pagePath === '/' ? pageTitles['/'] : `${pageTitles[pagePath] || 'Research with clarity'} | The Scribe Research`;
   }, [pathname]);
 
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
+      <Route path="/" element={isBuildHost ? <StudentProjects /> : <LandingPage />} />
       <Route path="/about" element={<About />} />
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/signup" element={<PublicRoute><Signup /></PublicRoute>} />
@@ -75,6 +85,8 @@ function AppRoutes() {
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/writers" element={<Writers />} />
       <Route path="/scribes" element={<Scribes />} />
+      <Route path={buildPath} element={<StudentProjects />} />
+      <Route path="/student-projects" element={<LegacyBuildRoute />} />
       <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/profile/password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
     </Routes>

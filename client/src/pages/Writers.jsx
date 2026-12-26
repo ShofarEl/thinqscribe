@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowDown, ArrowUpRight, BookOpen, Calculator, ChevronDown, Code, Globe, GraduationCap,
   HeartPulse, MessageCircle, Microscope, Music, Palette, Search, Wrench,
@@ -7,6 +8,7 @@ import Navigation from '../components/Navigation';
 import SiteFooter from '../components/SiteFooter';
 import { disciplines } from '../config/disciplines';
 import { whatsappLink, writerPhones } from '../config/contact';
+import { buildPath } from '../config/site';
 
 const fieldIcons = [BookOpen, Microscope, Calculator, Globe, Palette, Code, GraduationCap, Music, Wrench, HeartPulse];
 const quickFilters = [
@@ -50,6 +52,9 @@ export default function Writers({ alternate = false }) {
                 <MessageCircle size={17} aria-hidden="true" /> Chat on WhatsApp
               </a>
             </div>
+            <Link className="text-link student-directory-link" to={buildPath}>
+              Building an app for a student project? <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
           </div>
           <img
             className="writers-hero-image"

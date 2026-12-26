@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight, ArrowUpRight, BarChart3, Compass, FileText, GraduationCap,
+  ArrowRight, ArrowUpRight, BarChart3, Code2, Compass, FileText, GraduationCap,
   Users, FlaskConical, MessageCircle, Plus, Quote,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -9,6 +9,7 @@ import ResearchMotion from '../components/ResearchMotion';
 import ServicePicker from '../components/ServicePicker';
 import SiteFooter from '../components/SiteFooter';
 import { whatsappLink } from '../config/contact';
+import { buildPath } from '../config/site';
 import useTypewriter from '../hooks/useTypewriter';
 
 const services = [
@@ -409,6 +410,16 @@ export default function LandingPage() {
                 </article>
               ))}
             </div>
+            <aside className="student-home-link" aria-labelledby="student-home-title">
+              <div>
+                <Code2 size={24} aria-hidden="true" />
+                <div>
+                  <h3 id="student-home-title">Software development for students</h3>
+                  <p>Web apps, mobile apps and prototypes for final-year projects, postgraduate research and coursework.</p>
+                </div>
+              </div>
+              <Link to={buildPath} className="text-link">Explore student services <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            </aside>
           </div>
         </section>
 
