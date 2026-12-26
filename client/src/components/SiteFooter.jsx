@@ -5,7 +5,9 @@ import { whatsappLink } from '../config/contact';
 import { buildHome, mainSiteLink } from '../config/site';
 import { useAuth } from '../contexts/AuthContext';
 
-export default function SiteFooter() {
+export default function SiteFooter({
+  whatsappHref = whatsappLink('Hello, I’d like to discuss a research project with The Scribe Research.'),
+}) {
   const { user } = useAuth();
 
   return (
@@ -34,7 +36,7 @@ export default function SiteFooter() {
           <div className="footer-whatsapp">
             <a
               className="button button--line"
-              href={whatsappLink('Hello, I’d like to discuss a research project with The Scribe Research.')}
+              href={whatsappHref}
               target="_blank"
               rel="noreferrer"
             >

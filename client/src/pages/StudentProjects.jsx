@@ -13,6 +13,8 @@ import { whatsappLink, writerPhones } from '../config/contact';
 import './StudentProjects.css';
 import './BuildExperience.css';
 
+const studentWhatsApp = whatsappLink('Hello, I’d like to discuss software development for my student project.', writerPhones.general);
+
 const projectTypes = [
   {
     title: 'Final-year project',
@@ -197,7 +199,7 @@ export default function StudentProjects() {
               <div className="build-actions">
                 <a
                   className="build-cta"
-                  href={whatsappLink('Hello, I’d like to discuss software development for my student project.', writerPhones.general)}
+                  href={studentWhatsApp}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Get in touch on WhatsApp"
@@ -320,7 +322,7 @@ export default function StudentProjects() {
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter whatsappHref={studentWhatsApp} />
     </div>
   );
 }
